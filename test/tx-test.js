@@ -101,12 +101,18 @@ function parseTXTest(data) {
 }
 
 function parseSighashTest(data) {
-  const [txHex, scriptHex, index, type, hash] = data;
+  const [
+    txHex,
+    scriptHex,
+    index,
+    type,
+    regularHash,
+    noforkidHash,
+    replayProtectedHash
+  ] = data;
 
   const tx = TX.fromRaw(txHex, 'hex');
   const script = Script.fromRaw(scriptHex, 'hex');
-
-  const expected = util.revHex(hash);
 
   let hex = type & 3;
 
@@ -123,8 +129,9 @@ function parseSighashTest(data) {
     script: script,
     index: index,
     type: type,
-    hash: hash,
-    expected: expected,
+    regularHash: regularHash,
+    noforkidHash: noforkidHash,
+    replayProtectedHash: replayProtectedHash,
     hex: hex
   };
 }
@@ -264,7 +271,11 @@ describe('TX', function() {
     it(`should verify a historical transaction ${suffix}`, () => {
       const [tx, view] = tx7.getTX();
       clearCache(tx, noCache);
-      assert(tx.verify(view));
+
+      const flags = Script.flags.STANDARD_VERIFY_FLAGS
+        ^ Script.flags.VERIFY_SIGHASH_FORKID;
+
+      assert(tx.verify(view, flags));
     });
 
     for (const tests of [validTests, invalidTests]) {
@@ -318,6 +329,7 @@ describe('TX', function() {
             });
             continue;
           }
+
           it(`should handle invalid tx test ${suffix}: ${comments}`, () => {
             clearCache(tx, noCache);
             assert.ok(!tx.verify(view, flags));
@@ -332,14 +344,36 @@ describe('TX', function() {
 
       const test = parseSighashTest(json);
       const {tx, script, index, type} = test;
-      const {hash, hex, expected} = test;
+      const {hash, hex} = test;
+      const {regularHash, noforkidHash, replayProtectedHash} = test;
 
       clearCache(tx, noCache);
 
       it(`should get sighash of ${hash} (${hex}) ${suffix}`, () => {
-        const subscript = script.getSubscript(0).removeSeparators();
-        const hash = tx.signatureHash(index, subscript, 0, type, 0);
-        assert.strictEqual(hash.toString('hex'), expected);
+        let subscript = script;
+
+        if (!(type & Script.hashType.SIGHASH_FORKID))
+          subscript = script.getSubscript(0).removeSeparators();
+
+        const reghash = tx.signatureHash(index, subscript, 0, type);
+        const rreg = util.revHex(regularHash);
+
+        const oldhash = tx.signatureHash(index, subscript, 0, type, 0);
+        const rold = util.revHex(noforkidHash);
+
+        const repflags = Script.flags.VERIFY_SIGHASH_FORKID
+          | Script.flags.VERIFY_REPLAY_PROTECTION;
+
+        const rephash = tx.signatureHash(index, subscript, 0, type, repflags);
+        const rrph = util.revHex(replayProtectedHash);
+
+        assert.strictEqual(reghash.toString('hex'), rreg,
+          'Regular sighash was not correct.');
+        assert.strictEqual(oldhash.toString('hex'), rold,
+          'No Fork ID sighash was not correct.');
+        assert.strictEqual(rephash.toString('hex'), rrph,
+          'Replay protected hash was not correct.'
+        );
       });
     }
   }
