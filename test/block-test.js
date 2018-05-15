@@ -339,6 +339,24 @@ describe('Block', function() {
     assert.bufferEqual(cblock1.toBlock().toRaw(), block.toRaw());
   });
 
+  it('should calculate consensus sigops limit', () => {
+    const maxUint = 0xffffffff;
+    const blockSigops = {
+      1: consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      123456: consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      1000000: consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      1000001: 2 * consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      1348592: 2 * consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      2000000: 2 * consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      2000001: 3 * consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      2654321: 3 * consensus.MAX_BLOCK_SIGOPS_PER_MB,
+      [maxUint]: 4295 * consensus.MAX_BLOCK_SIGOPS_PER_MB
+    };
+
+    for (const [sigops, expected] of Object.entries(blockSigops))
+      assert.strictEqual(consensus.maxBlockSigops(sigops), expected);
+  });
+
   for (const cache of [false, true]) {
     const word = cache ? 'with' : 'without';
     for (const [name, sigops, weight] of sigopsVectors) {
