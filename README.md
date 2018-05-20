@@ -59,7 +59,7 @@ See LICENSE for more info.
 
 [bcoin]: https://bcoin.io
 [purse]: https://purse.io
-[guide]: https://github.com/bcoin-org/bcash/blob/master/docs/Beginner's-Guide.md
+[guide]: https://github.com/bcoin-org/bcash/blob/staging/docs/Beginner's-Guide.md
 [freenode]: https://freenode.net/
 [irc]: irc://irc.freenode.net/bcoin
-[changelog]: https://github.com/bcoin-org/bcash/blob/master/CHANGELOG.md
+[changelog]: https://github.com/bcoin-org/bcash/blob/staging/CHANGELOG.md
