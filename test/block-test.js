@@ -122,7 +122,7 @@ describe('Block', function() {
     assert(block.txs[0].isCoinbase());
     assert(block.txs[0].isSane());
     assert(!block.hasWitness());
-    assert.strictEqual(block.getWeight(), 1136924);
+    assert.strictEqual(block.getSize(), 284231);
 
     let sigops = 0;
     let reward = 0;
@@ -135,7 +135,7 @@ describe('Block', function() {
       assert(tx.verify(view, flags));
       assert(!tx.hasWitness());
 
-      sigops += tx.getSigopsCost(view, flags);
+      sigops += tx.getSigopsCount(view, flags);
       reward += tx.getFee(view);
 
       view.addTX(tx, height);
@@ -143,7 +143,7 @@ describe('Block', function() {
 
     reward += consensus.getReward(height, 210000);
 
-    assert.strictEqual(sigops, 5280);
+    assert.strictEqual(sigops, 1320);
     assert.strictEqual(reward, 2507773345);
     assert.strictEqual(reward, block.txs[0].outputs[0].value);
   });
@@ -207,7 +207,7 @@ describe('Block', function() {
   it('should handle compact block', () => {
     const [block] = block426884.getBlock();
     const [cblock1] = compact426884.getBlock();
-    const cblock2 = CompactBlock.fromBlock(block, false, cblock1.keyNonce);
+    const cblock2 = CompactBlock.fromBlock(block, cblock1.keyNonce);
 
     assert(cblock1.init());
 
@@ -221,7 +221,7 @@ describe('Block', function() {
       map.set(tx.hash('hex'), { tx });
     }
 
-    const full = cblock1.fillMempool(false, { map });
+    const full = cblock1.fillMempool({ map });
     assert(full);
 
     for (const tx of cblock1.available)
@@ -233,7 +233,7 @@ describe('Block', function() {
   it('should handle half-full compact block', () => {
     const [block] = block426884.getBlock();
     const [cblock1] = compact426884.getBlock();
-    const cblock2 = CompactBlock.fromBlock(block, false, cblock1.keyNonce);
+    const cblock2 = CompactBlock.fromBlock(block, cblock1.keyNonce);
 
     assert(cblock1.init());
 
@@ -247,7 +247,7 @@ describe('Block', function() {
       map.set(tx.hash('hex'), { tx });
     }
 
-    const full = cblock1.fillMempool(false, { map });
+    const full = cblock1.fillMempool({ map });
     assert(!full);
 
     const rawReq = cblock1.toRequest().toRaw();
@@ -269,7 +269,7 @@ describe('Block', function() {
   it('should handle compact block', () => {
     const [block] = block898352.getBlock();
     const [cblock1] = compact898352.getBlock();
-    const cblock2 = CompactBlock.fromBlock(block, false, cblock1.keyNonce);
+    const cblock2 = CompactBlock.fromBlock(block, cblock1.keyNonce);
 
     assert(cblock1.init());
 
@@ -285,7 +285,7 @@ describe('Block', function() {
       map.set(tx.hash('hex'), { tx });
     }
 
-    const full = cblock1.fillMempool(false, { map });
+    const full = cblock1.fillMempool({ map });
     assert(full);
 
     for (const tx of cblock1.available)
@@ -297,7 +297,7 @@ describe('Block', function() {
   it('should handle half-full compact block', () => {
     const [block] = block898352.getBlock();
     const [cblock1] = compact898352.getBlock();
-    const cblock2 = CompactBlock.fromBlock(block, false, cblock1.keyNonce);
+    const cblock2 = CompactBlock.fromBlock(block, cblock1.keyNonce);
 
     assert(cblock1.init());
 
@@ -313,7 +313,7 @@ describe('Block', function() {
       map.set(tx.hash('hex'), { tx });
     }
 
-    const full = cblock1.fillMempool(false, { map });
+    const full = cblock1.fillMempool({ map });
     assert(!full);
 
     const rawReq = cblock1.toRequest().toRaw();
