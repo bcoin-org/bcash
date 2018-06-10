@@ -99,5 +99,5 @@ If enabled you should also enable `wallet-auth` and set `api-key`.
 
 ## Sample Config File
 
-See https://github.com/bcoin-org/bcash/blob/master/etc/sample.conf
-and https://github.com/bcoin-org/bcash/blob/master/etc/sample.wallet.conf
+See https://github.com/bcoin-org/bcash/blob/staging/etc/sample.conf
+and https://github.com/bcoin-org/bcash/blob/staging/etc/sample.wallet.conf
