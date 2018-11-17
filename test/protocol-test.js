@@ -20,7 +20,7 @@ const network = Network.get('main');
 
 describe('Protocol', function() {
   const pkg = require('../lib/pkg');
-  const agent = `/bcoin:${pkg.version}/`;
+  const agent = `/bcash:${pkg.version}/`;
   let parser, framer;
 
   beforeEach(() => {
@@ -152,7 +152,7 @@ describe('Protocol', function() {
     const DUMMY = Buffer.alloc(32);
     const items = [];
 
-    for (let i = 0; i < 50000; i++)
+    for (let i = 0; i < 55556; i++)
       items.push(new InvItem(invTypes.BLOCK, DUMMY));
 
     const getDataPacket = new packets.GetDataPacket(items);
