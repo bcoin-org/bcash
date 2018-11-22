@@ -17,7 +17,7 @@ is a fork of [bcoin][bcoin] and has the same RPC API.
 - Mining Backend (getblocktemplate support)
 - General Purpose Bitcoin Library
 
-Try it in the browser: https://bcoin.io/browser.html
+Try it in the browser: https://bcoin.io/browser/
 
 ## Install
 
